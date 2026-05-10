@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر كماليات الجوال - تسجيل دخول الأعضاء</title>
+    <style>
+        :root {
+            --main-gold: #d4af37;
+            --dark-bg: #1a1a1a;
+            --white: #ffffff;
+            --gray: #f4f4f4;
+            --discount-red: #e44d26;
+            --success-green: #27ae60;
+        }
+
+        * { box-sizing: border-box; transition: 0.4s ease; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0; padding: 0; background-color: var(--gray);
+            overflow-x: hidden;
+        }
+
+        /* --- واجهة تسجيل الدخول المحدثة --- */
+        #entry-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.95)), url('https://images.unsplash.com/photo-1616348436168-de43ad0db179?q=80&w=2000');
+            background-size: cover; background-position: center;
+            z-index: 9999; display: flex; justify-content: center; align-items: center;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.98); padding: 40px;
+            border-radius: 20px; width: 95%; max-width: 450px;
+            text-align: center; box-shadow: 0 20px 45px rgba(0,0,0,0.6);
+            backdrop-filter: blur(15px); border: 2px solid var(--main-gold);
+        }
+
+        .login-card h1 { color: var(--dark-bg); margin-bottom: 5px; font-size: 1.8rem; }
+        .login-card p { color: #666; margin-bottom: 25px; font-size: 0.9rem; }
+
+        .input-group { position: relative; margin-bottom: 15px; text-align: right; }
+        .input-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #444; font-size: 0.85rem; }
+        
+        .input-box { 
+            width: 100%; padding: 12px 15px; border-radius: 10px; 
+            border: 1px solid #ddd; outline: none; font-size: 1rem; 
+            background: #f9f9f9;
+        }
+        .input-box:focus { border-color: var(--main-gold); background: #fff; box-shadow: 0 0 8px rgba(212, 175, 55, 0.2); }
+
+        .login-footer-links { 
+            display: flex; justify-content: space-between; 
+            margin-top: 15px; font-size: 0.85rem; 
+        }
+        .login-footer-links a { color: #555; text-decoration: none; cursor: pointer; }
+        .login-footer-links a:hover { color: var(--main-gold); text-decoration: underline; }
+
+        .btn-enter {
+            width: 100%; padding: 14px; background: var(--main-gold);
+            color: black; border: none; border-radius: 10px;
+            font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 15px;
+        }
+        .btn-enter:hover { background: #b8952d; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(184, 149, 45, 0.3); }
+
+        .register-prompt { margin-top: 25px; padding-top: 15px; border-top: 1px solid #eee; font-size: 0.9rem; }
+        .register-prompt span { color: var(--main-gold); font-weight: bold; cursor: pointer; }
+
+        /* --- باقي محتوى المتجر --- */
+        #main-content { opacity: 0; pointer-events: none; }
+        #main-content.visible { opacity: 1; pointer-events: auto; }
+
+        header {
+            background-color: var(--dark-bg); color: var(--main-gold);
+            padding: 1rem 5%; display: flex; justify-content: space-between;
+            align-items: center; position: sticky; top: 0; z-index: 1000;
+        }
+
+        nav { display: flex; gap: 20px; align-items: center; }
+        nav a { color: var(--white); text-decoration: none; font-size: 0.9rem; }
+
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&q=80&w=1000');
+            background-size: cover; height: 300px; color: white;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+        }
+
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; padding: 40px 5%; }
+        .product-card { background: white; border-radius: 15px; padding: 20px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .product-img { font-size: 4rem; margin-bottom: 15px; }
+        .old-price { text-decoration: line-through; color: #888; font-size: 0.9rem; margin-left: 10px; }
+        .current-price { color: var(--discount-red); font-size: 1.4rem; font-weight: bold; }
+
+        .contact-container { background: var(--dark-bg); color: white; padding: 50px 5%; display: flex; flex-wrap: wrap; gap: 40px; }
+        .contact-form input, .contact-form textarea { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 5px; border: none; background: #2a2a2a; color: white; }
+
+        #side-cart {
+            position: fixed; top: 0; left: -400px; width: 350px; height: 100%;
+            background: white; z-index: 2001; padding: 25px; box-shadow: 5px 0 15px rgba(0,0,0,0.3);
+            display: flex; flex-direction: column;
+        }
+        #side-cart.active { left: 0; }
+
+        .vip-msg { background: #fff3cd; padding: 15px; text-align: center; margin: 10px 5%; border-radius: 10px; color: #856404; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<!-- واجهة تسجيل الدخول المطورة -->
+<div id="entry-screen">
+    <div class="login-card">
+        <div style="font-size: 3.5rem; margin-bottom: 10px;">🔐</div>
+        <h1>تسجيل الدخول</h1>
+        <p>الرجاء إدخال بياناتك للتمتع بخصومات الـ VIP</p>
+        
+        <form onsubmit="unlockSite(event)">
+            <div class="input-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="user-email" class="input-box" placeholder="example@mail.com" required>
+            </div>
+            
+            <div class="input-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="user-pass" class="input-box" placeholder="••••••••" required>
+            </div>
+
+            <div class="login-footer-links">
+                <a onclick="alert('سيتم إرسال رابط استعادة كلمة المرور إلى بريدك المسجل قريباً')">نسيت كلمة السر؟</a>
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" style="margin-left: 5px;"> تذكرني
+                </label>
+            </div>
+
+            <button type="submit" class="btn-enter">دخول المتجر</button>
+        </form>
+
+        <div class="register-prompt">
+            ليس لديك حساب؟ <span onclick="alert('سيتم توجيهك لصفحة فتح حساب جديد')">سجل الآن مجاناً</span>
+        </div>
+    </div>
+</div>
+
+<!-- محتوى الموقع (يظهر بعد الدخول) -->
+<div id="main-content">
+    <header>
+        <div class="logo">📱 متجر كماليات الجوال</div>
+        <nav>
+            <a href="#">الرئيسية</a>
+            <a href="#products">المنتجات</a>
+            <a href="#contact">تواصل معنا</a>
+            <div style="cursor:pointer; position:relative;" onclick="toggleCart()">
+                🛒 <span id="cart-count" style="background:var(--discount-red); color:white; padding:2px 6px; border-radius:50%; font-size:0.7rem;">0</span>
+            </div>
+            <div id="user-tag" style="color: gold; font-weight: bold; border-right: 1px solid #444; padding-right: 10px;"></div>
+        </nav>
+    </header>
+
+    <div class="hero">
+        <h1>عروض حصرية للأعضاء فقط</h1>
+        <p>استمتع بخصم 15 ريال على كل طلباتك كعضو VIP</p>
+    </div>
+
+    <div class="vip-msg">🎉 مبروك! تم تفعيل خصم الـ VIP (15 ريال) تلقائياً على حسابك.</div>
+
+    <div class="products-grid" id="products">
+        <div class="product-card">
+            <div class="product-img">🔌</div>
+            <h3>شاحن سريع 65W</h3>
+            <p>شحن فائق السرعة للأجهزة الحديثة</p>
+            <div>
+                <span class="old-price">85 ريال</span>
+                <span class="current-price">70 ريال</span>
+            </div>
+            <button class="btn-enter" style="margin-top:15px; padding:10px;" onclick="addToCart('شاحن سريع 65W', 70)">أضف للسلة</button>
+        </div>
+
+        <div class="product-card">
+            <div class="product-img">🛡️</div>
+            <h3>كفر حماية شفاف</h3>
+            <p>حماية 360 درجة ضد السقوط</p>
+            <div>
+                <span class="old-price">45 ريال</span>
+                <span class="current-price">30 ريال</span>
+            </div>
+            <button class="btn-enter" style="margin-top:15px; padding:10px;" onclick="addToCart('كفر حماية شفاف', 30)">أضف للسلة</button>
+        </div>
+
+        <div class="product-card">
+            <div class="product-img">🎧</div>
+            <h3>سماعة بلوتوث Pro</h3>
+            <p>صوت نقي وبطارية تدوم طويلاً</p>
+            <div>
+                <span class="old-price">199 ريال</span>
+                <span class="current-price">184 ريال</span>
+            </div>
+            <button class="btn-enter" style="margin-top:15px; padding:10px;" onclick="addToCart('سماعة بلوتوث Pro', 184)">أضف للسلة</button>
+        </div>
+    </div>
+
+    <div class="contact-container" id="contact">
+        <div class="contact-form" style="flex:1;">
+            <h2>تواصل معنا</h2>
+            <input type="text" placeholder="الاسم">
+            <input type="email" placeholder="الإيميل">
+            <textarea rows="4" placeholder="رسالتك"></textarea>
+            <button class="btn-enter" onclick="confirmAction('إرسال الرسالة')">إرسال الآن</button>
+        </div>
+        <div style="flex:1;">
+            <h2>معلوماتنا</h2>
+            <p>📍 الرياض - المملكة العربية السعودية</p>
+            <p>📞 9665XXXXXXXX+</p>
+            <p>📧 info@mobileshop.com</p>
+        </div>
+    </div>
+</div>
+
+<!-- السلة الجانبية -->
+<div id="side-cart">
+    <h2>🛒 سلتك</h2>
+    <div id="cart-items" style="flex-grow: 1; overflow-y: auto; margin-top:20px;"></div>
+    <div style="margin-top:auto; border-top:2px solid #eee; padding-top:20px;">
+        <h3>المجموع: <span id="cart-total">0</span> ريال</h3>
+        <button class="btn-enter" style="background:var(--success-green); color:white;" onclick="confirmAction('إتمام الشراء')">تأكيد الطلب</button>
+        <button onclick="toggleCart()" style="width:100%; background:none; border:none; margin-top:10px; cursor:pointer; color:#888;">إغلاق</button>
+    </div>
+</div>
+
+<script>
+    let cart = [];
+
+    function unlockSite(e) {
+        e.preventDefault();
+        const email = document.getElementById('user-email').value;
+        const name = email.split('@')[0]; // استخراج اسم بسيط من الإيميل للعرض فقط
+        
+        document.getElementById('entry-screen').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('entry-screen').style.display = 'none';
+            document.getElementById('main-content').classList.add('visible');
+            document.getElementById('user-tag').innerText = "أهلاً، " + name;
+            alert("تم تسجيل دخولك بنجاح! استمتع بعروض الـ VIP.");
+        }, 400);
+    }
+
+    function toggleCart() {
+        document.getElementById('side-cart').classList.toggle('active');
+    }
+
+    function addToCart(name, price) {
+        cart.push({name, price});
+        updateUI();
+        alert("تمت إضافة " + name + " إلى السلة");
+    }
+
+    function updateUI() {
+        const container = document.getElementById('cart-items');
+        const count = document.getElementById('cart-count');
+        const total = document.getElementById('cart-total');
+        
+        count.innerText = cart.length;
+        container.innerHTML = cart.length === 0 ? "السلة فارغة حالياً" : "";
+        
+        let sum = 0;
+        cart.forEach(item => {
+            sum += item.price;
+            container.innerHTML += `
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:5px;">
+                    <span>${item.name}</span>
+                    <span>${item.price} ريال</span>
+                </div>`;
+        });
+        total.innerText = sum;
+    }
+
+    function confirmAction(msg) {
+        if(confirm("هل تريد بالتأكيد " + msg + "؟")) {
+            alert("تمت العملية بنجاح!");
+            if(msg === 'إتمام الشراء') {
+                cart = [];
+                updateUI();
+                toggleCart();
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
